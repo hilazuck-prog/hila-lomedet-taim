@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <title>הילה לומדת תאים</title>
+  <style>
+    body {
+      direction: rtl;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #333; }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    button {
+      padding: 15px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #4f46e5;
+      color: white;
+    }
+    button:hover { background: #4338ca; }
+    .card {
+      background: white;
+      max-width: 400px;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 80%;
+      margin-top: 10px;
+    }
+    .result {
+      font-size: 22px;
+      margin-top: 15px;
+    }
+    .success { color: green; }
+    .error { color: red; }
+    .home-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16a34a;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚒 הילה לומדת תאים 🚒</h1>
+
+  <div id="menu" class="buttons"></div>
+
+  <div id="quiz" class="card" style="display:none;">
+    <h2 id="question"></h2>
+    <input id="answer" placeholder="לדוגמה: 1 או 2 3" />
+    <br /><br />
+    <button onclick="checkAnswer()">בדיקה</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <button id="homeBtn" class="home-btn" onclick="goHome()" style="display:none;">⬅️ חזרה למסך הבית</button>
+
+  <script>
+    const firetrucks = [
+      {
+        name: "כבאית 101",
+        items: [
+          { name: "מטף", cells: [1] },
+          { name: "צינור", cells: [2,3] },
+          { name: "גרזן", cells: [4] },
+          { name: "קסדה", cells: [5] },
+          { name: "פנס", cells: [6] }
+        ]
+      }
+    ];
+
+    let currentTruck = null;
+    let currentQuestions = [];
+    let currentIndex = 0;
+
+    const menu = document.getElementById('menu');
+    const quiz = document.getElementById('quiz');
+    const question = document.getElementById('question');
+    const result = document.getElementById('result');
+    const answerInput = document.getElementById('answer');
+    const homeBtn = document.getElementById('homeBtn');
+
+    firetrucks.forEach((truck, index) => {
+      const btn = document.createElement('button');
+      btn.textContent = truck.name;
+      btn.onclick = () => startQuiz(index);
+      menu.appendChild(btn);
+    });
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz(index) {
+      currentTruck = firetrucks[index];
+      currentQuestions = shuffle([...currentTruck.items]); // בלי חזרות
+      currentIndex = 0;
+      menu.style.display = 'none';
+      quiz.style.display = 'block';
+      homeBtn.style.display = 'block';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = currentQuestions[currentIndex];
+      question.textContent = `איפה יש ${item.name} בכבאית?`;
+      answerInput.value = '';
+      result.textContent = '';
+    }
+
+    function checkAnswer() {
+      const item = currentQuestions[currentIndex];
+      const userAnswer = answerInput.value
+        .split(' ')
+        .map(n => parseInt(n))
+        .filter(Boolean);
+
+      const correct = item.cells.sort().join(',') === userAnswer.sort().join(',');
+
+      if (correct) {
+        result.textContent = '✔️ נכון!';
+        result.className = 'result success';
+        currentIndex++;
+
+        if (currentIndex < currentQuestions.length) {
+          setTimeout(showQuestion, 1000);
+        } else {
+          setTimeout(() => {
+            quiz.innerHTML = `<h2>🎉 סיימת שאלון על ${currentTruck.name} 🎉</h2>`;
+          }, 1000);
+        }
+      } else {
+        result.textContent = `❌ לא נכון. התא הנכון: ${item.cells.join(' ')}`;
+        result.className = 'result error';
+      }
+    }
+
+    function goHome() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
